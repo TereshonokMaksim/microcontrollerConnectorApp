@@ -30,19 +30,25 @@ class App:
     def add_main_event(self, new_event: Callable[[], None]):
         self.main_events.append(new_event)
 
-    def mainloop(self):
+    def mainloop(self, on_exit: Callable[[KeyboardInterrupt], None]):
         '''
             Runs loop of all events stored in self.main_events
             Should be ran only at the end of initializing every function,
             as it is practically "while True" 
             Can be killed if ran by setting it's mainloop_active to False
         '''
-        while self.mainloop_active:
-            for e in self.main_events: e()
-            self.tick += 1
-            if self.tick % self.MAXIMUM_TICKS == 0:
-                diff = time() - self.last
-                if diff < 1:
-                    sleep(1 - diff)
-                self.last = time()
-        self.logger.add_sys_line("Application - OFFLINE")
+
+        try:
+            while self.mainloop_active:
+                for e in self.main_events: e()
+                self.tick += 1
+                if self.tick % self.MAXIMUM_TICKS == 0:
+                    diff = time() - self.last
+                    if diff < 1:
+                        sleep(1 - diff)
+                    self.last = time()
+            
+        except KeyboardInterrupt as kb: 
+            on_exit(kb)
+        finally: 
+            self.logger.add_sys_line("Application - OFFLINE")

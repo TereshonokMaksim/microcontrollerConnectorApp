@@ -3,21 +3,18 @@ from .settings.settings import Settings
 from .settings.logger_set import LogSettings
 from .ser.serialCOM import SerialCOM
 from .app.app import App
-from msvcrt import getch
 
 
 def exit(app: App, serial: SerialCOM, logger: Logger):
     logger.add_sys_line("--------------------")
-    logger.add_sys_line("Application was closed through Q command.")
+    logger.add_sys_line("Application was closed through user input.")
     serial.close_COM()
     app.mainloop_active = False
+    logger.add_sys_line("Logger - OFFLINE")
 
-def check_exit(app: App, serial: SerialCOM, logger: Logger):
-    if getch().decode().lower() == "q":
-        print("Application was closed through Q command.")
-        exit(app, serial, logger)
 
 def main():
+    print("Press Ctrl+C to stop the program.")
     log_settings = LogSettings()
     settings = Settings()
     logger = Logger(log_settings)
@@ -26,6 +23,7 @@ def main():
     serCOM = SerialCOM(settings, logger, app)
     serCOM.start_listening()
     logger.end_setup_log()
-    app.add_main_event(lambda: check_exit(app, serCOM, logger))
-    print("Press Q to stop app.")
-    app.mainloop()
+    def check_exit(kb: KeyboardInterrupt):
+        print("Program was closed successfully.")
+        exit(app, serCOM, logger)
+    app.mainloop(check_exit)

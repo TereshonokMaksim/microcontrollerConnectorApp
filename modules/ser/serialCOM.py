@@ -25,7 +25,7 @@ class SerialCOM:
             Closes COM IO and sends log to logger
         '''
         self.serial.close()
-        self.logger.add_sys_line("Serial COM - OFFLINE")
+        self.logger.add_sys_line("Serial port - OFFLINE")
 
     def send_message(self, message: str) -> None:
         '''
