@@ -14,6 +14,7 @@ class SerialCOM:
         '''
             Manages serial communication through specified port and baud
         '''
+        self.buffer = bytearray()
         self.settings: Settings = settings
         self.logger: Logger = logger
         self.application: App = application
@@ -40,6 +41,11 @@ class SerialCOM:
         self.application.add_main_event(self.listener_event)
 
     def listener_event(self) -> None:
-        line = self.serial.readline().decode(errors="ignore").strip()
-        self.logger.process_new_line(line)
+        if self.serial.in_waiting:
+            self.buffer.extend(self.serial.read(self.serial.in_waiting))
+        while b"\n" in self.buffer:
+            raw, _, rest = self.buffer.partition(b"\n")
+            self.buffer[:] = rest
+            line = raw.decode(errors="ignore").strip()
+            self.logger.process_new_line(line)
             

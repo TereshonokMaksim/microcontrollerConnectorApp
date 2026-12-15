@@ -20,17 +20,18 @@ class App:
         '''
         self.last = 0
         self.tick = 0
+        # Limits maximum ticks per second
         self.MAXIMUM_TICKS = 1000
-        '''
-            Limits maximum ticks per second
-        '''
+        # Adds unskippable delay (in s) between ticks
+        self.TICK_THROTTLE = 0.001
         self.logger: Logger = logger
         logger.add_sys_line("Application - ONLINE")
 
     def add_main_event(self, new_event: Callable[[], None]):
         self.main_events.append(new_event)
 
-    def mainloop(self, on_exit: Callable[[KeyboardInterrupt], None]):
+
+    def mainloop(self, on_exit: Callable[[KeyboardInterrupt], None]) -> None:
         '''
             Runs loop of all events stored in self.main_events
             Should be ran only at the end of initializing every function,
@@ -45,8 +46,12 @@ class App:
                 if self.tick % self.MAXIMUM_TICKS == 0:
                     diff = time() - self.last
                     if diff < 1:
+                        # It makes so loop doesn't repeat tens or hunderds
+                        # of thousands of times per single second to not 
+                        # take too much processor power resource
                         sleep(1 - diff)
                     self.last = time()
+                sleep(self.TICK_THROTTLE)
             
         except KeyboardInterrupt as kb: 
             on_exit(kb)

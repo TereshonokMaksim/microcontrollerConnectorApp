@@ -1,6 +1,6 @@
 from ..settings.settings import Settings
 from ..settings.logger_set import LogSettings
-import time
+from ..utils.time_formats import get_current_timestamp
 import os
 
 
@@ -50,7 +50,7 @@ class Logger:
             imp_level = 2
 
         imp_symbol = "!" if imp_level != 0 else "0"
-        line = f"{imp_symbol} - {new_entry}"
+        line = f"{imp_symbol} - {get_current_timestamp()} - {new_entry}"
         if imp_level == 2:
             line = "------------------------------\n" + line + "\n------------------------------"
         self.add_line_to_file(line)
@@ -74,10 +74,9 @@ class Logger:
         if ("*" != self.log_settings.file_accepted_log_tags[0] 
             and "SYS_HOST" not in self.log_settings.file_accepted_log_tags):
             return
-        lt = time.localtime()
         line = ""
         line += f"Logger - ONLINE\n"
-        line += f"Starting at {lt.tm_mday}.{lt.tm_mon}.{lt.tm_year} {str(lt.tm_hour).zfill(2)}:{str(lt.tm_min).zfill(2)}:{str(lt.tm_sec)} \n"
+        line += f"Starting at {get_current_timestamp()} \n"
         line += f"Serial port is starting at {settings.port} with baud of {settings.baud}..."
         self.add_line_to_file(line)
 
