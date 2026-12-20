@@ -1,17 +1,16 @@
-from .logger.logger import Logger
-from .settings.settings import Settings
-from .settings.logger_set import LogSettings
-from .ser.serialCOM import SerialCOM
-from .app.app import App
+from .logger import Logger
+from .config import load_config
+from .app import App
 from .utils.time_formats import get_current_timestamp
 from .keyboard.keyboard import Keyboard
+from .connector import Connector
 
 
-def exit(app: App, serial: SerialCOM, logger: Logger):
+def exit(app: App, connector: Connector, logger: Logger):
     logger.add_sys_line("--------------------")
     logger.add_sys_line("Application was closed through user input.")
     logger.add_sys_line(f"Closed at {get_current_timestamp()}")
-    serial.close_COM()
+    connector.close()
     app.mainloop_active = False
     logger.add_sys_line("Logger - OFFLINE")
 
@@ -19,20 +18,29 @@ def exit(app: App, serial: SerialCOM, logger: Logger):
 def main():
     print("Press Ctrl+C to stop the program.")
     # Initializing
-    log_settings = LogSettings()
-    settings = Settings()
+    config = load_config()
     keyboard = Keyboard()
-    logger = Logger(log_settings)
-    logger.start_setup_log(settings)
-    app = App(logger = logger)
-    serCOM = SerialCOM(settings, logger, app)
+    logger = Logger(
+        configuration = config
+    )
+    logger.start_setup_log()
+    app = App(
+        logger = logger,
+        configuration = config
+    )
+    connect = Connector(
+        logger = logger,
+        application = app,
+        config = config
+    )
+    connect.open()
     # Starting
     keyboard.start_listening(app)
-    serCOM.start_listening()
+    connect.start_listening()
     logger.end_setup_log()
     # Custom function creation
     def check_exit(kb: KeyboardInterrupt):
         print("Program was closed successfully.")
-        exit(app, serCOM, logger)
+        exit(app, connect, logger)
     # Launch of mainloop
     app.mainloop(check_exit)

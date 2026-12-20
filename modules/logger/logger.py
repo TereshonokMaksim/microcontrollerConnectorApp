@@ -1,12 +1,12 @@
-from ..settings.settings import Settings
-from ..settings.logger_set import LogSettings
+from ..config import Config
 from ..utils.time_formats import get_current_timestamp
 import os
 
 
 class Logger:
-    def __init__(self, log_settings: LogSettings):
-        self.log_settings = log_settings
+    def __init__(self, configuration: Config):
+        self.config = configuration
+        self.log_conf = configuration.logger_config
         self.cache = ""
 
     def process_new_line(self, line: str):
@@ -15,18 +15,18 @@ class Logger:
         '''
         parts = line.split("]") 
         tag = parts[0].replace("[", "")
-        if self.log_settings.log_to_terminal:
-            if self.log_settings.terminal_accepted_log_tags[0] == "*":
+        if self.log_conf.log_to_terminal:
+            if self.log_conf.terminal_accepted_log_tags[0] == "*":
                 print(line)
             else:
-                if tag in self.log_settings.terminal_accepted_log_tags:
+                if tag in self.log_conf.terminal_accepted_log_tags:
                     print(line)
 
-        if self.log_settings.log_to_file:
-            if self.log_settings.file_accepted_log_tags[0] == "*":
+        if self.log_conf.log_to_file:
+            if self.log_conf.file_accepted_log_tags[0] == "*":
                 self.add_new_entry(line, tag)
             else:
-                if tag in self.log_settings.file_accepted_log_tags:
+                if tag in self.log_conf.file_accepted_log_tags:
                     self.add_new_entry(line, tag)
 
 
@@ -56,7 +56,7 @@ class Logger:
         self.add_line_to_file(line)
 
     def log_path(self):
-        return os.path.join(__file__, "..", "..", "..", self.log_settings.log_folder, f"{self.log_settings.log_file_name}.{self.log_settings.log_file_ext}")
+        return os.path.join(__file__, "..", "..", "..", self.log_conf.log_folder, f"{self.log_conf.log_file_name}.{self.log_conf.log_file_ext}")
 
     def add_line_to_file(self, new_line: str):
         '''
@@ -66,26 +66,33 @@ class Logger:
         with open(path, "a", encoding = "UTF-8") as file:
             file.write(new_line + "\n")
 
-    def start_setup_log(self, settings: Settings):
+    def start_setup_log(self):
         '''
             Makes only starting log - other things like SerialCOM, App
             should be sending their lines by themselves
         '''
-        if ("*" != self.log_settings.file_accepted_log_tags[0] 
-            and "SYS_HOST" not in self.log_settings.file_accepted_log_tags):
+        if ("*" != self.log_conf.file_accepted_log_tags[0] 
+            and "SYS_HOST" not in self.log_conf.file_accepted_log_tags):
             return
-        line = ""
+        line = "/////--NEW LAUNCH--\\\\\\\\\\\n"
         line += f"Logger - ONLINE\n"
         line += f"Starting at {get_current_timestamp()} \n"
-        line += f"Serial port is starting at {settings.port} with baud of {settings.baud}..."
+        if self.config.adapter_config.connection_type == "serial":
+            line += f"Serial port is starting at {self.config.adapter_config.port} with baud of {self.config.adapter_config.baud}..."
+        elif self.config.adapter_config.connection_type == "bluetooth":
+            line += f"Bluetooth port doesn't have a configured log line yet."
+        elif self.config.adapter_config.connection_type == "wifi":
+            line += f"WiFi port doesn't have a configured log line yet."
+        else:
+            line += f"Invalid/Unknown port is configured."
         self.add_line_to_file(line)
 
     def add_sys_line(self, new_line: str):
         '''
             Adds line to log if log accepts lines from SYS_HOST
         '''
-        if ("*" != self.log_settings.file_accepted_log_tags[0] 
-            and "SYS_HOST" not in self.log_settings.file_accepted_log_tags):
+        if ("*" != self.log_conf.file_accepted_log_tags[0] 
+            and "SYS_HOST" not in self.log_conf.file_accepted_log_tags):
             return
         self.add_line_to_file(new_line)
 
@@ -94,8 +101,8 @@ class Logger:
             Finishes the starting log - should not be used without
             start_startup_log at the start
         '''
-        if ("*" != self.log_settings.file_accepted_log_tags[0] 
-            and "SYS_HOST" not in self.log_settings.file_accepted_log_tags):
+        if ("*" != self.log_conf.file_accepted_log_tags[0] 
+            and "SYS_HOST" not in self.log_conf.file_accepted_log_tags):
             return
         line = "Setup has ended succesfully.\n"
         line += "----------------------"

@@ -1,0 +1,31 @@
+
+
+[adapter_config]
+connection_type="serial"
+port="COM3"
+baud=115200
+
+[logger_config]
+log_to_terminal=true
+log_to_file=true
+terminal_accepted_log_tags=["*"]
+file_accepted_log_tags=["SYS_HOST", "SYS_BOARD", "WARNING", "ERROR", "TICK", "OTHER"]
+# Existing log tags:
+
+# "*" - Everything is accepted with no exception, MUST BE AS A FIRST ELEMENT OF THE LIST!  
+# TICK - sends every N ticks, usually once per second  
+# WARNING - something bad happened, but not critical - work 
+#     can be continued, but results can be somewhat off  
+# ERROR - something seriously bad happened, work has, most likely, stopped  
+# PROGRESS - Something is in progress, just notifies on current 
+#     progress of that process  
+# SYS_BOARD - Something happened at system level of BOARD, like setup  
+# SYS_HOST - Something happened at computer, like launch of this file  
+# BOARD_ACK - Acknowledges HOST that BOARD got the message fully  
+# DEBUG - Some info that is send because of DEV mode - any message with that tag 
+#     should be deleted from board's code when critical component of it is finished  
+# OTHER - Not specified - everything that doesn't fall into categories above
+log_folder="logs"
+log_file_name="v2-log-ESP32"
+log_file_ext="log"
+filesize_limit=4194304

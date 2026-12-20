@@ -1,10 +1,15 @@
 from typing import Callable
 from time import time, sleep
-from ..logger.logger import Logger
+from ..logger import Logger
+from ..config import Config
 
 
 class App:
-    def __init__(self, logger: Logger):
+    def __init__(
+            self, 
+            logger: Logger,
+            configuration: Config
+        ):
         '''
             Main application.
         '''
@@ -24,6 +29,8 @@ class App:
         self.MAXIMUM_TICKS = 1000
         # Adds unskippable delay (in s) between ticks
         self.TICK_THROTTLE = 0.001
+        # Configuration is currently unused, added for future
+        self.config = configuration
         self.logger: Logger = logger
         logger.add_sys_line("Application - ONLINE")
 
