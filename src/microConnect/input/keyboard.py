@@ -1,8 +1,7 @@
 from typing import Callable
 from ctypes import windll
-
-from ..app.app import App
-from .virtual_keys import Key
+from ..application.app import App
+from .windows.virtual_keys import Key
 
 
 class Keyboard:
@@ -50,7 +49,7 @@ class Keyboard:
                 del self.key_states[key]
         return True
 
-    def listener_event(self) -> None:
+    def _listener_event(self) -> None:
         for key in self.key_events:
             pressed = bool(self.user32.GetAsyncKeyState(key) & 0x8000)
             if pressed and not self.key_states[key]:
@@ -64,4 +63,4 @@ class Keyboard:
         '''
             Adds this event to app's mainloop
         '''
-        app.add_main_event(self.listener_event)
+        app.add_main_event(self._listener_event)

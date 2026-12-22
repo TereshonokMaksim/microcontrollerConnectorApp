@@ -1,4 +1,4 @@
-from .serialCOM import SerialAdapter
+from .serial import SerialAdapter
 from .bluetooth import BluetoothAdapter
 from .wifi import WiFiAdapter
 

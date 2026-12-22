@@ -1,7 +1,7 @@
-from ..adapters.types import Adapter
+from ..adapters.base import Adapter
 from ..adapters import SerialAdapter, WiFiAdapter, BluetoothAdapter
 from ..logger.logger import Logger
-from ..app.app import App
+from ..application.app import App
 from ..config import Config, SerialConfig, WiFiConfig, BluetoothConfig
 from typing import Callable
 
@@ -9,9 +9,9 @@ from typing import Callable
 class Connector:
     def __init__(
             self, 
-            logger: Logger,
-            application: App,
-            config: Config,
+            logger: Logger | None = None,
+            application: App | None = None,
+            config: Config | None = None,
             adapter: Adapter | None = None
         ):
         '''
@@ -20,23 +20,27 @@ class Connector:
             If adapter is not passed directly to connector, then it will 
             automatically form one from config data.
         '''
-        self.adapter: Adapter
-        self.config: Config = config
-        self.logger: Logger = logger
-        self.application: App = application
+        self.adapter: Adapter | None = None
+        self.config: Config | None = config
+        self.logger: Logger | None = logger
+        self.application: App | None = application
         # All events, that should be called when new line 
         # from the board is received. 
         # By default has logger in it.
-        self.listening_events: list[Callable[[str], None]] = [logger.process_new_line]
+        self.listening_events: list[Callable[[str], None]] = []
+        if logger: self.listening_events.append(logger.process_new_line)
         if adapter:
             self.adapter = adapter
-        else:
+        elif config:
             self.adapter = self.detect_adapter()
+        
 
     def detect_adapter(self) -> Adapter:
         '''
             Automatically detects adapter from config
         '''
+        if not self.config:
+            raise ValueError("Config is not provided for automatic adapter!")
         match self.config.adapter_config:
             case SerialConfig():
                 return SerialAdapter(
@@ -58,9 +62,12 @@ class Connector:
 
             Returns whether disconnect was successfull
         '''
+        if not self.adapter:
+            raise ValueError("No adapter is selected!")
         res: bool = self.adapter.disconnect()
-        if res: self.logger.add_sys_line(f"{self.adapter.name.capitalize()} port - OFFLINE")
-        else: self.logger.add_sys_line(f"{self.adapter.name.capitalize()} closed unsuccessfully!")
+        if self.logger:
+            if res: self.logger.add_sys_line(f"{self.adapter.name.capitalize()} port - OFFLINE")
+            else: self.logger.add_sys_line(f"{self.adapter.name.capitalize()} closed unsuccessfully!")
         return res
 
     def open(self) -> bool:
@@ -70,9 +77,12 @@ class Connector:
 
             Returns whether disconnect was successfull
         '''
+        if not self.adapter:
+            raise ValueError("No adapter is selected!")
         res: bool = self.adapter.connect()
-        if res: self.logger.add_sys_line(f"{self.adapter.name.capitalize()} port - ONLINE")
-        else: self.logger.add_sys_line(f"{self.adapter.name.capitalize()} opened unsuccessfully!")
+        if self.logger:
+            if res: self.logger.add_sys_line(f"{self.adapter.name.capitalize()} port - ONLINE")
+            else: self.logger.add_sys_line(f"{self.adapter.name.capitalize()} opened unsuccessfully!")
         return res
 
     def send_message(self, message: str) -> bool:
@@ -81,17 +91,23 @@ class Connector:
 
             Returns whether sending was successfull
         '''
+        if not self.adapter:
+            raise ValueError("No adapter is selected!")
         res: bool = self.adapter.send_message(message)
-        if not res: self.logger.add_sys_line(f'Message "{message}" was not sent successfully!')
+        if not res and self.logger: self.logger.add_sys_line(f'Message "{message}" was not sent successfully!')
         return res
 
     def start_listening(self) -> None:
         '''
             Adds it's listener_event to app mainloop
         '''
+        if not self.application:
+            raise ValueError("Can't add listeting event as application was not provided.")
         self.application.add_main_event(self.listener_event)
 
     def listener_event(self) -> None:
+        if not self.adapter:
+            raise ValueError("No adapter is selected!")
         lines = self.adapter.read_message()
         for message in lines:
             for e in self.listening_events:

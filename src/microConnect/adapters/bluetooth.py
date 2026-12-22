@@ -1,4 +1,4 @@
-from .types.adapter_base_class import Adapter
+from .base import Adapter
 
 
 class BluetoothAdapter(Adapter):

@@ -1,3 +1,3 @@
 if __name__ == "__main__":
-    from modules.main import main
+    from microConnect.examples.board_message_logger import main
     main()

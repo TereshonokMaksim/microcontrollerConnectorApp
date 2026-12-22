@@ -1,5 +1,5 @@
 from serial import Serial
-from .types.adapter_base_class import Adapter
+from .base import Adapter
 
 
 class SerialAdapter(Adapter):
@@ -11,10 +11,10 @@ class SerialAdapter(Adapter):
         '''
             Manages serial communication through specified port and baud
         '''
-        self._name = "Serial"
-        self.buffer = bytearray()
-        self.baud = baud
-        self.port = port
+        self._name: str = "Serial"
+        self.buffer: bytearray = bytearray()
+        self.baud: int = baud
+        self.port: str = port
         self.serial: Serial | None = None
 
     @property

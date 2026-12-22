@@ -1,0 +1,36 @@
+[build-system]
+requires=["setuptools>=68"]
+build-backend="setuptools.build_meta"
+
+[project]
+name="microConnect"
+version="0.3.1"
+description="Provides easy way to communicate with microcontroller board. More info later."
+requires-python=">=3.11"
+dependencies=[
+    "annotated-types==0.8.0",
+    "certifi==2026.11.20",
+    "charset-normalizer==3.5.3",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "pydantic_core==2.50.5",
+    "pyserial==3.5",
+    "python-dotenv==1.2.4",
+    "typing-inspection==0.4.5",
+    "typing_extensions==4.16.0"
+]
+
+[project.optional-dependencies]
+dev = ["pyright", "types-pyserial"]
+
+[tool.pyright]
+include = ["src"]
+pythonVersion = "3.11"
+typeCheckingMode = "strict"
+venvPath = "."
+venv = ".venv"
+
+[tool.mypy]
+python_version="3.11"
+strict=true
+mypy_path=".src"
